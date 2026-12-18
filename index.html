@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Meine neuen Kita-Gebühren ab 2027/2028 in der Stadt Bad Salzuflen</title>
+<html lang="de"><head><meta charset="utf-8"><title>Dies ist kein offizieller Rechner, er wurde anhand der vorliegenden Daten für die neuen Gebühren mit Hilfe einer KI gebaut, um Eltern zu zeigen welche Änderungen auf sie in der individuellen Situation zukommen.</title>
+<meta name="claude:search" content="Rechner für Kita-, OGS- und VESUV-Elternbeiträge in Bad Salzuflen über mehrere Jahre. Man gibt Jahreseinkommen sowie Geburtsmonat der Kinder ein und sieht Kosten pro Kita-Jahr vorher und nachher (Satzung ab 01.08.2027), inklusive Geschwisterregel und beitragsfreier Jahre.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fbf8f3;--fg:#2b2a28;--mut:#6f6a62;--card:#fff;--bd:#e4ddd0;--ac:#2f6f5e;--up:#b3402a;--dn:#2f7d4f;--old:#a9a196;--b2:#c98a2b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1b19;--fg:#ece8e0;--mut:#a39d92;--card:#262421;--bd:#3a3733;--ac:#6fc4ab;--up:#ee8a74;--dn:#7fd09b;--old:#7d776d;--b2:#e6b058}}
+:root[data-theme="dark"]{--bg:#1c1b19;--fg:#ece8e0;--mut:#a39d92;--card:#262421;--bd:#3a3733;--ac:#6fc4ab;--up:#ee8a74;--dn:#7fd09b;--old:#7d776d;--b2:#e6b058}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:820px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.05rem;margin:0 0 .6em}
+.sub{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:16px}
+label{display:block;font-size:.9rem;color:var(--mut);margin:10px 0 4px}
+input,select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;width:100%;box-sizing:border-box}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;align-items:end;margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)}.kid span{grid-column:1/-1;font-weight:600;font-size:.9rem}
+.kid label{margin:0 0 2px;font-size:.78rem}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{padding:8px 7px;text-align:right;border-bottom:1px solid var(--bd);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}th{font-size:.8rem;color:var(--mut);font-weight:600}
+.up{color:var(--up);font-weight:600}.dn{color:var(--dn);font-weight:600}.st{font-size:.8rem;color:var(--mut);text-align:left}
+.bars{display:flex;flex-direction:column;gap:3px;min-width:80px}.b{height:7px;border-radius:4px}
+.hr{display:grid;grid-template-columns:70px 1fr 90px;gap:8px;align-items:center;margin:4px 0;font-size:.9rem}.hr i{display:block;height:12px;border-radius:6px}.cy td{border-top:2px solid var(--bd);background:rgba(127,127,127,.07)}.note{font-size:.85rem;color:var(--mut)}.big{font-size:1.05rem;margin:0 0 10px}
+details{margin-top:8px}summary{cursor:pointer;color:var(--ac)}
+</style></head><body><main>
+<h1>Kita-Beitragsrechner Bad Salzuflen</h1>
+<p class="sub">Familienkosten über die Jahre: Kita, OGS und VESUV, vorher und nachher (Satzung ab 01.08.2027). Monatsbeiträge ohne Verpflegung, Kita-Jahre von August bis Juli.</p>
+<div class="card"><h2>Eure Angaben</h2>
+<div class="row"><div><label for="inc">Jahreseinkommen der Familie in € (heute, vor Steuern)</label><input id="inc" type="number" min="0" step="1000" value="0" inputmode="numeric"></div>
+<div><label for="g">Einkommenssteigerung pro Jahr in %</label><input id="g" type="number" min="0" step="0.5" value="0"></div></div>
+<div class="row"><div><label for="n">Anzahl der Kinder</label><select id="n"></select></div>
+</div>
+<div id="kids"></div></div>
+<div class="card"><h2>Was kostet jedes Kind?</h2>
+<label for="dy">Kita-Jahr (Stand Februar, Monatsbeiträge)</label><select id="dy"></select>
+<div id="hb" style="margin:12px 0"></div>
+<div class="scroll"><table style="min-width:780px"><thead><tr><th>Kind</th><th>Betreuung in diesem Jahr</th><th>Regulärer Beitrag alt</th><th>Regulärer Beitrag neu</th><th>Beitragsfrei?</th><th>Zahlt alt</th><th>Zahlt neu A</th><th>Zahlt neu B</th></tr></thead><tbody id="tb3"></tbody></table></div>
+<p class="note">Betreuungszeit, OGS/VESUV oder „keine“ lässt sich pro Jahr ändern. Eine Änderung gilt ab dem gewählten Jahr auch für die Folgejahre, bis ihr sie erneut ändert.</p>
+<p class="note"><b style="color:var(--ac)">A</b> = ältestes Kind zählt als 1. Kind, <b style="color:var(--b2)">B</b> = Kind mit dem höchsten Beitrag zuerst. Die neue Satzung regelt das noch nicht.</p>
+<p class="note">„Regulär“ ist der Einzelbeitrag ohne Beitragsfreiheit und ohne Geschwisterregel. Bei „Zahlt“ sind beide berücksichtigt. Alt zahlt nur das teuerste Kind. Ist ein Kind beitragsfrei, zahlen die Geschwister alt gar nichts, auch nicht für OGS oder VESUV. Neu zählen beitragsfreie Kinder bei der Reihenfolge mit.</p>
+<p class="note" id="free"></p></div>
+<details class="card"><summary>Annahmen und Berechnung</summary><ul class="note">
+<li><b>Alt:</b> Sockelbetrag plus Prozentsatz je Einkommensband (bis 20.000 € frei, über 80.000 € Höchstbeitrag). Bei Geschwistern zahlt nur das teuerste Kind. Hat die Familie ein beitragsfreies Kind, zahlen die Geschwister nichts, auch nicht für OGS oder VESUV. Beitragsfrei sind die letzten zwei Kita-Jahre (Kind wird bis 30.09. vier Jahre alt).</li>
+<li><b>Neu:</b> Anlage 1 und 2 des Entwurfs. Geschwister (Variante A: ältestes Kind zuerst, Variante B: höchster Beitrag zuerst): 1. Kind 100 %, 2. Kind 50 %, 3. Kind 30 %, ab dem 4. Kind frei. Beitragsfreie Kinder zählen mit. Ab 01.08.2027 sind drei Kita-Jahre frei (Kind wird bis 30.09. drei Jahre alt). Der Entwurfstext nennt noch das vierte Lebensjahr; ich folge der Angabe von drei Jahren.</li>
+<li>Ab 01.08.2028 steigen die neuen Beiträge jährlich um 2 % (gerundet auf volle Euro, wie in § 7 des Entwurfs). Für die alte Satzung ist keine Erhöhung angesetzt.</li>
+<li>Altersgruppe U3 gilt bis zum Monat vor dem 3. Geburtstag. Die Kita beginnt zum 1. August nach dem gewählten Alter. Die Einschulung erfolgt, wenn das Kind bis 30.09. sechs wird. Schulbetreuung gilt für vier Jahre.</li>
+<li>Für 30 und 40 Stunden gibt es in der alten Satzung keine Stufe. Der Vergleich nimmt dort 35 bzw. 45 Stunden.</li>
+<li><b>Alte OGS/VESUV-Beiträge (geschätzt):</b> Bekannt sind nur Eckwerte: frei bis 20.000 €, OGS 12 bis 150 €, VESUV 6 bis 75 €. Den Verlauf dazwischen habe ich nach dem Muster der alten Kita-Tabelle angenommen (Sockel plus Prozentsatz, Bänder bis 40.000/60.000/80.000 € mit 1-, 2- und 3-fachem Satz). Bitte mit dem offiziellen Rechner der Stadt prüfen.</li>
+<li>Vereinfacht: ein Einkommen für alle Jahre, ohne Hinzurechnungen und Freibeträge (§ 4). Ein Anhaltspunkt, kein Gebührenbescheid. Der Entwurf ist noch nicht beschlossen.</li></ul></details>
+<script>
+const H=[25,30,35,40,45],T=[[0,0,0,0,0,0,0,0,0,0],[40,25,65,40,90,55,110,65,130,80],[70,55,105,80,145,110,180,135,220,160],[100,85,150,125,200,165,255,205,310,250],[130,115,185,165,245,220,335,300,430,380],[160,145,225,210,290,275,395,360,500,440],[200,180,275,250,350,320,445,405,540,485],[250,210,325,290,400,370,490,440,580,505],[300,260,375,340,450,420,540,475,630,525],[350,310,425,390,500,470,590,510,680,550]],L=[24542,36813,49084,61355,73626,85897,98168,110439,122710],S=[24542,36813,49084,61355,73626],SV=[[0,0],[20,40],[40,80],[60,120],[80,160],[100,200]];
+const O={3:{0:[12,.115]},4:{0:[6,.0575]},0:{25:[30,.1275],35:[48,.255],45:[78,.3825]},1:{25:[6,.1275],35:[12,.255],45:[18,.3825]}};
+const $=id=>document.getElementById(id),eur=v=>v==null?"–":v.toLocaleString("de-DE",{style:"currency",currency:"EUR",minimumFractionDigits:0,maximumFractionDigits:2});
+const dyn=(v,Y)=>{for(let k=2028;k<=Y;k++)v=Math.round(v*1.02);return v};
+function oldFee(I,a,h){if(a==2)return 0;if(I<=20000)return 0;const[s,r]=O[a][h],c=(x,y)=>Math.max(0,Math.min(I,y)-x);return s+r/100*(c(2e4,4e4)+2*c(4e4,6e4)+3*c(6e4,8e4))}
+function newFee(I,a,h){if(a>=3){let j=S.findIndex(x=>I<=x);if(j<0)j=5;return SV[j][a==4?0:1]}let i=L.findIndex(x=>I<=x);if(i<0)i=9;return T[i][H.indexOf(h)*2+a]}
+const n=$("n");for(let i=1;i<=5;i++)n.add(new Option(i,i));
+const DEF=["2025-02","2022-06","2019-09","2017-04","2015-01"],ov={};
+function kids(){const k=$("kids"),v=[...k.querySelectorAll(".kid")].map(d=>[d.querySelector("input").value,...[...d.querySelectorAll("select")].map(s=>s.value)]);k.innerHTML="";for(let i=0;i<+n.value;i++){const d=document.createElement("div");d.className="kid";d.innerHTML=`<span>Kind ${i+1}</span><div><label>Geboren (Monat/Jahr)</label><input type="month" min="2008-01" max="2032-12"></div><div><label>Kita ab</label><select><option value="1">1 Jahr</option><option value="2">2 Jahren</option><option value="3">3 Jahren</option><option value="0">keine Kita</option></select></div><div><label>Start: Kita-Zeit (Std.)</label><select><option value="0">keine Kita</option><option>25</option><option>30</option><option>35</option><option>40</option><option>45</option></select></div><div><label>Start: Schulbetreuung</label><select><option value="OGS">OGS</option><option value="VESUV">VESUV</option><option value="none">keine</option></select></div>`;d.querySelector("input").value=v[i]?v[i][0]:DEF[i];d.querySelectorAll("select").forEach((s,j)=>s.value=v[i]?v[i][j+1]:["1","35","OGS"][j]);d.onchange=calc;k.appendChild(d)}calc()}
+function st(mi,k){const age=Math.floor((mi-k.bi)/12),Y=Math.floor((mi-7)/12),sep=k.bm<=9?Y-k.by:Y-k.by-1;
+if(mi>=k.ss&&mi<k.se)return{sc:1};if(k.ks!=null&&mi>=k.ks&&mi<k.ss)return{age,sep};return null}
+function eff(i,k,Y){let h=k.hh,sc=k.sc,fh=0,fs=0;for(let y=Y;y>=2026&&!(fh&&fs);y--){const o=(ov[i]||{})[y];if(!o)continue;if(!fh&&o.h!=null){h=o.h;fh=1}if(!fs&&o.sc){sc=o.sc;fs=1}}return{h,sc}}
+function detail(Y,p,mi0){const mi=mi0||(Y+1)*12+1,nw=mi>=2027*12+7,I=p.I*Math.pow(1+p.g/100,Y-2026),K=[],Z=[],fc=[1,.5,.3,0,0];
+p.kids.forEach((k,i)=>{const s=st(mi,k);if(!s)return;const e=eff(i,k,Y),nm=`Kind ${i+1} (${String(k.bm).padStart(2,"0")}/${k.by})`,sc=!!s.sc;
+if(sc?e.sc=="none":e.h==0){Z.push({i,nm,sc,e,none:1});return}
+let oo,rr,fo=0,fw=0,lb;
+if(sc){const sa=e.sc=="OGS"?3:4;oo=oldFee(I,sa,0);rr=dyn(newFee(I,sa,0),Y);lb="Schule"}else{const g=s.age<3?0:1,ho={30:35,40:45}[e.h]||e.h;oo=oldFee(I,g,ho);rr=dyn(newFee(I,g,e.h),Y);fo=s.sep>=4;fw=nw?s.sep>=3:fo;lb=g?"Kita Ü3":"Kita U3"}
+if(!nw)rr=oo;K.push({i,nm,sc,e,lb,oo,rr,fo,fw,eo:fo?0:oo,en:fw?0:rr,y:mi-k.bi,pa:0,pb:0,qa:0,qb:0,po:0})});
+const mo=K.some(k=>k.fo)?0:Math.max(0,...K.map(k=>k.eo)),pk=K.find(k=>k.eo==mo);if(pk&&mo>0)pk.po=mo;
+[...K].sort((x,y)=>y.y-x.y||y.en-x.en).forEach((k,i)=>{k.qa=fc[i];k.pa=k.en*fc[i]});
+[...K].sort((x,y)=>y.en-x.en||y.y-x.y).forEach((k,i)=>{k.qb=fc[i];k.pb=k.en*fc[i]});if(!nw)K.forEach(k=>{k.pa=k.pb=k.po});return{K,all:[...K,...Z].sort((x,y)=>x.i-y.i)}}
+const sel=(k,v)=>k.sc?`<select data-k="${k.i}" data-t="sc">${[["OGS","OGS"],["VESUV","VESUV"],["none","keine Schulbetreuung"]].map(o=>`<option value="${o[0]}"${o[0]==v.sc?" selected":""}>${o[1]}</option>`).join("")}</select>`:`<select data-k="${k.i}" data-t="h">${H.map(h=>`<option value="${h}"${h==v.h?" selected":""}>${h} Std.</option>`).join("")}<option value="0"${v.h==0?" selected":""}>keine Kita</option></select>`;
+const cl=d=>d>0?"up":d<0?"dn":"",sg=d=>(d>0?"+":"")+eur(d);
+function calc(){const ks=[...$("kids").querySelectorAll(".kid")].map(d=>{const[y,m]=d.querySelector("input").value.split("-").map(Number),q=d.querySelectorAll("select"),a=+q[0].value,hh=+q[1].value,sc=q[2].value;if(!y)return null;
+const bi=y*12+m-1,sy=m<=9?y+6:y+7,ss=sy*12+7,se=(sy+4)*12+7;let ks=null;if(a){const an=bi+12*a;ks=an+((7-an%12)+12)%12}
+return{by:y,bm:m,bi,ss,se,ks,hh,sc}}).filter(Boolean);if(!ks.length)return;
+const p={I:Math.max(0,+$("inc").value||0),g:+$("g").value||0,kids:ks};let Ye=2027;ks.forEach(k=>{Ye=Math.max(Ye,Math.floor((k.se-8)/12))});Ye=Math.min(Ye,2045);
+const dy=$("dy"),cur=dy.value||"2027",ys=[];for(let y=2027;y<=Ye;y++)ys.push(y);dy.innerHTML=ys.map(y=>`<option value="${y}">${y}/${String(y+1).slice(2)}</option>`).join("");dy.value=ys.includes(+cur)?cur:"2027";
+const Y=+dy.value,D=detail(Y,p),K=D.K,ty=k=>K.reduce((s,x)=>s+x[k],0),m2=Math.max(1,ty("po"),ty("pa"),ty("pb"));
+$("hb").innerHTML=[["Alt",ty("po"),"var(--old)"],["Neu A",ty("pa"),"var(--ac)"],["Neu B",ty("pb"),"var(--b2)"]].map(x=>`<div class="hr"><span>${x[0]}</span><i style="width:${x[1]/m2*100}%;background:${x[2]}"></i><b>${eur(x[1])}/Mon.</b></div>`).join("");
+let cr="";{const t=[0,0,0];for(let m=0;m<12;m++){const d=detail(Y,p,Y*12+7+m).K;t[0]+=d.reduce((a,k)=>a+k.po,0);t[1]+=d.reduce((a,k)=>a+k.pa,0);t[2]+=d.reduce((a,k)=>a+k.pb,0)}
+cr=`<tr class="cy"><td colspan="5"><b>Summe Kita-Jahr ${Y}/${String(Y+1).slice(2)}</b> <span class="note">(01.08.${Y} bis 31.07.${Y+1}, Monat für Monat gerechnet)</span></td><td><b>${eur(t[0])}</b></td><td><b>${eur(t[1])}</b></td><td><b>${eur(t[2])}</b></td></tr><tr><td colspan="5">Differenz zu alt (Kita-Jahr)</td><td></td><td class="${cl(t[1]-t[0])}">${sg(t[1]-t[0])}</td><td class="${cl(t[2]-t[0])}">${sg(t[2]-t[0])}</td></tr>`}
+$("tb3").innerHTML=D.all.map(k=>k.none?`<tr><td>${k.nm}</td><td>${sel(k,k.e)}</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>`:`<tr><td>${k.nm}<div class="st">${k.lb}</div></td><td>${sel(k,k.e)}</td><td>${eur(k.oo)}</td><td>${eur(k.rr)}</td><td class="st">${k.fw?"neu ja"+(k.fo?", alt ja":", alt nein"):"nein"}</td><td>${eur(k.po)}</td><td>${eur(k.pa)} <span class="note">(${Math.round(k.qa*100)} %)</span></td><td>${eur(k.pb)} <span class="note">(${Math.round(k.qb*100)} %)</span></td></tr>`).join("")+`<tr><td><b>Summe pro Monat</b></td><td></td><td></td><td></td><td></td><td><b>${eur(ty("po"))}</b></td><td><b>${eur(ty("pa"))}</b></td><td><b>${eur(ty("pb"))}</b></td></tr><tr><td>Differenz zu alt</td><td></td><td></td><td></td><td></td><td></td><td class="${cl(ty("pa")-ty("po"))}">${sg(ty("pa")-ty("po"))}</td><td class="${cl(ty("pb")-ty("po"))}">${sg(ty("pb")-ty("po"))}</td></tr>`+cr;
+$("free").textContent=`Beitragsfreiheit spart in diesem Jahr an Einzelbeiträgen: neu ${eur(K.reduce((s,k)=>s+(k.fw?k.rr:0),0))} pro Monat, nach alter Regel ${eur(K.reduce((s,k)=>s+(k.fo?k.oo:0),0))} pro Monat.`}
+$("tb3").onchange=e=>{const t=e.target;if(!t.dataset.k)return;const i=+t.dataset.k,y=+$("dy").value;(ov[i]=ov[i]||{})[y]=Object.assign(ov[i][y]||{},t.dataset.t=="h"?{h:+t.value}:{sc:t.value});calc()};
+["inc","g"].forEach(i=>$(i).oninput=calc);$("dy").onchange=calc;n.onchange=kids;kids();
+</script></main></body></html>
